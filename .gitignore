@@ -1,0 +1,26 @@
+# Third-party tools and weights (default location is outside the tree)
+/.vendor/
+/ComfyUI/
+/models/
+*.safetensors
+*.part
+
+# Your photos and results: private and large
+/out/
+/input/
+*.stl
+*.glb
+*.obj
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.webp
+
+# Local settings and Python noise
+/local.mk
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/

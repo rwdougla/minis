@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minismith"
+version = "0.1.0"
+description = "Turn a photo or drawing plus a prompt into a printable tabletop miniature"
+requires-python = ">=3.12"
+dependencies = [
+    "edt>=3.0",
+    "manifold3d>=4.0.0",
+    "numpy>=2.0",
+    "pillow>=11.0",
+    "pillow-heif>=0.20",
+    "scikit-image>=0.25",
+    "scipy>=1.14",
+    "trimesh>=4.5",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-xdist>=3.6"]
+
+[project.scripts]
+minismith = "minismith.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-n 4"
+filterwarnings = ["ignore:Setting the shape:DeprecationWarning"]

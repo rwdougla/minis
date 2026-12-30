@@ -1,0 +1,110 @@
+# Model weights: pinned by repository revision and SHA-256.
+# Fetched into $VENDOR_DIR/data/models/<folder>/ by `make models`; never committed.
+
+[[model]]
+group = "core"
+repo = "Comfy-Org/Qwen-Image-Edit"
+revision = "f68ace85e60b4a02a323e394253731947657b7d2"
+path = "split_files/diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors"
+folder = "diffusion_models"
+size = 20499083824
+sha256 = "11b5af5ac601821d73930c84846c9a158e67177356daf927ce1c8d10f3963829"
+
+[[model]]
+group = "core"
+repo = "Comfy-Org/Qwen-Image"
+revision = "1f12b17be14c89b026c51a91d67c32f84bb047bc"
+path = "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors"
+folder = "text_encoders"
+size = 9384670680
+sha256 = "cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4"
+
+[[model]]
+group = "core"
+repo = "Comfy-Org/Qwen-Image"
+revision = "1f12b17be14c89b026c51a91d67c32f84bb047bc"
+path = "split_files/vae/qwen_image_vae.safetensors"
+folder = "vae"
+size = 253806246
+sha256 = "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f"
+
+[[model]]
+group = "core"
+repo = "lightx2v/Qwen-Image-Edit-2511-Lightning"
+revision = "107d238d68b8387e32843d0b4a2e24ceb0d3ad86"
+path = "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
+folder = "loras"
+size = 849608296
+sha256 = "22226e8d05d354bb356627d428809f5afd7819399b077238a2b70a82883a904f"
+
+[[model]]
+group = "core"
+repo = "Comfy-Org/Pixal3D"
+revision = "18e1dedea2294d98e81a74897e6e760fb268ac07"
+path = "diffusion_models/pixal3d_int8_convrot.safetensors"
+folder = "diffusion_models"
+size = 5584555824
+sha256 = "4621eac3b715484f79303c7152af641fe0b2b14f4d0e3d394fd6922d00f955ec"
+
+[[model]]
+group = "core"
+repo = "Comfy-Org/Pixal3D"
+revision = "18e1dedea2294d98e81a74897e6e760fb268ac07"
+path = "clip_vision/dino_v3_L_naf_fp32.safetensors"
+folder = "clip_vision"
+size = 1215214176
+sha256 = "4ad2ec4e0879a5b5b04cd97325cc37da954a7b6edca5170b86510f17f2b2290f"
+
+[[model]]
+group = "core"
+repo = "Comfy-Org/Pixal3D"
+revision = "18e1dedea2294d98e81a74897e6e760fb268ac07"
+path = "vae/trellis_2_shape_vae_bf16.safetensors"
+folder = "vae"
+size = 1095844024
+sha256 = "de0cb4949a76c59ee5c091a995a69bcc8c51d5aeda939f0c641a50d2a72341f4"
+
+[[model]]
+group = "core"
+repo = "Comfy-Org/BiRefNet"
+revision = "884af709e9b795d89dafbf97f29c8d6a2386f5c6"
+path = "background_removal/birefnet.safetensors"
+folder = "background_removal"
+size = 444473596
+sha256 = "9ab37426bf4de0567af6b5d21b16151357149139362e6e8992021b8ce356a154"
+
+[[model]]
+group = "core"
+repo = "Comfy-Org/MoGe"
+revision = "1484985258ba7ef45c314144fcf0e90924ffbf44"
+path = "geometry_estimation/moge_2_vitl_normal_fp16.safetensors"
+folder = "geometry_estimation"
+size = 661859924
+sha256 = "cb1a692d03235671e959e81360d7b4d9f44aefadb1f852d6ca6aa17799d5e31f"
+
+[[model]]
+group = "refine"
+repo = "Comfy-Org/Direct3D-V3"
+revision = "b50da7ca022f19be7bd6897941ec52e333deebc9"
+path = "clip_vision/dino_v3_vit_h_bf16.safetensors"
+folder = "clip_vision"
+size = 1681247696
+sha256 = "a29ef35101a16966972a0d50732a6f3a608ff7cfffb2afa9bbe9007cb842cc53"
+
+[[model]]
+group = "refine"
+repo = "Comfy-Org/Direct3D-V3"
+revision = "b50da7ca022f19be7bd6897941ec52e333deebc9"
+path = "diffusion_models/direct3d_v3_1.1_512_int8_convrot.safetensors"
+folder = "diffusion_models"
+size = 1581910690
+sha256 = "97cd9133a051fe0b0d1035afac370ffaf572f5ec421a7f4a25c1c2fa2fa86f1f"
+
+[[model]]
+group = "refine"
+repo = "Comfy-Org/Direct3D-V3"
+revision = "b50da7ca022f19be7bd6897941ec52e333deebc9"
+path = "diffusion_models/direct3d_v3_1.1_1024_int8_convrot.safetensors"
+folder = "diffusion_models"
+size = 1581910690
+sha256 = "036d920e714c7c55ccaa5a7562db935e2c312ee7f48babaf8f9061a1834a8c67"
