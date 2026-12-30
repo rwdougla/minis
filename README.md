@@ -8,7 +8,7 @@ make setup      # once: ComfyUI, Python packages and about 40 GB of model weight
 make mini IMAGE=me.jpg PROMPT="a dwarf cleric with a warhammer and round shield" NAME=cleric
 ```
 
-The result is in `out/cleric/`:
+The result is in `out/cleric_1/`, named after `NAME` and the seed:
 
 | File | What it is |
 |---|---|
@@ -16,6 +16,7 @@ The result is in `out/cleric/`:
 | `sculpt.glb` | the raw 3D sculpt |
 | `mini.stl` | the print-ready mini, in mm, Z up |
 | `preview.png` | the STL from four sides |
+| `settings.json` | how each file was made: source file, prompt, seed, options and models |
 
 ## Requirements
 
@@ -47,12 +48,18 @@ the first one), and a sculpt with `--refine` about 3 minutes.
 ```
 make serve                        # in a second terminal: keeps the models loaded
 make art IMAGE=me.jpg PROMPT="an elven ranger with a longbow" NAME=ranger   # 4 variants
-make sculpt IMAGE=out/ranger/art-3.png NAME=ranger
+make sculpt IMAGE=out/ranger_3/art-3.png
 ```
+
+Each variant has its own seed and folder, `ranger_1` to `ranger_4`. `make sculpt`
+continues in the folder of the art you give it.
 
 - **Drawings:** add `ARGS="--kind drawing"`. The prompt is then optional, but
   naming the character helps with rough sketches.
-- **Another try:** set `SEED=2`. For sculpting, it changes the unseen back and sides.
+- **Another try:** keep the `NAME` and set `SEED=2`; the result goes to `NAME_2`.
+  For sculpting, the seed changes the unseen back and sides.
+- **Another size:** `make stl IMAGE=out/cleric_1/sculpt.glb ARGS="--height 40"`
+  replaces the STL next to that sculpt, without using the GPU.
 - **Your own meshes:** `make stl IMAGE=model.glb` works without a GPU.
 
 Options go in `ARGS`, for example `ARGS="--height 75 --printer filament"`:
@@ -88,7 +95,8 @@ overrides go in `local.mk`, which git ignores.
 Images are processed locally: ComfyUI listens on 127.0.0.1 only, with its cloud
 nodes disabled. Location and other EXIF data are stripped first. ComfyUI keeps
 working copies of your images; `make clean-input` deletes them, and `make clean`
-deletes `out/`. Images, meshes and `out/` are git-ignored, so they are not
+deletes `out/`. `settings.json` records your prompts and the
+full path of the source file. Images, meshes and `out/` are git-ignored, so they are not
 committed by accident.
 
 ## Development

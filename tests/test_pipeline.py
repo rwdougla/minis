@@ -53,7 +53,7 @@ def test_bad_input_is_explained(tmp_path):
 
 def test_output_name_cannot_escape_the_output_folder(tmp_path):
     args = parse("art", "x.png", "--name", "../../etc", "--out", str(tmp_path))
-    assert cli.output_dir(args, Path("x.png")).parent == tmp_path
+    assert cli.output_dir(args, Path("x.png"), 1).parent == tmp_path
 
 
 def test_execution_errors_are_raised():

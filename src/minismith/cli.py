@@ -11,7 +11,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import comfy, graphs, models, printing
+from . import comfy, graphs, models, printing, settings
 
 THICKNESS = {"resin": 0.4, "filament": 1.0}
 MESH_TYPES = {".glb", ".gltf", ".obj", ".ply", ".stl"}
@@ -30,13 +30,26 @@ def input_file(text: str) -> Path:
     return path
 
 
-def output_dir(args, source: Path) -> Path:
+def output_dir(args, source: Path, seed: int | None) -> Path:
+    """OUT/NAME_SEED, or OUT/NAME for a mesh whose seed is not known."""
     name = re.sub(r"[^\w.-]+", "-", args.name or source.stem).strip("-.")
     if not name:
         raise UsageError("Give the mini a NAME with letters or digits in it.")
-    path = Path(args.out) / name
+    path = Path(args.out) / (name if seed is None else f"{name}_{seed}")
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def follow_source(args, source: Path) -> None:
+    """Continue with the name and seed of a file this program made earlier."""
+    made = settings.load(source.parent).get(source.name)
+    if not made:
+        return
+    seed = made.get("seed")
+    if not args.name:
+        args.name = source.resolve().parent.name.removesuffix(f"_{seed}")
+    if args.seed is None:
+        args.seed = seed
 
 
 def clean_image(source: Path, folder: Path) -> Path:
@@ -72,7 +85,7 @@ def timed(label: str, action):
     return result
 
 
-def run_art(client, args, source: Path, folder: Path) -> list[Path]:
+def run_art(client, args, source: Path) -> list[Path]:
     if args.kind == "photo" and not args.prompt.strip():
         raise UsageError('A photo needs a prompt, e.g. PROMPT="an elven ranger". For drawings add --kind drawing.')
     with tempfile.TemporaryDirectory() as tmp:
@@ -81,7 +94,11 @@ def run_art(client, args, source: Path, folder: Path) -> list[Path]:
     for seed in range(args.seed, args.seed + args.variants):
         graph = graphs.art(image, args.prompt, args.kind, seed, args.quality)
         files = timed(f"Drawing character art (seed {seed})", lambda: client.run(graph))
-        saved.append(client.download(files[0], folder / f"art-{seed}.png"))
+        saved.append(client.download(files[0], output_dir(args, source, seed) / f"art-{seed}.png"))
+        settings.record(
+            saved[-1], source, kind=args.kind, prompt=args.prompt, seed=seed, quality=args.quality,
+            full_prompt=graphs.art_prompt(args.prompt, args.kind), **settings.tools(graph),
+        )
         print(f"  {saved[-1]}")
     return saved
 
@@ -92,6 +109,10 @@ def run_sculpt(client, args, art: Path, folder: Path) -> Path:
     graph = graphs.sculpt(image, args.seed, args.resolution, args.refine, args.faces)
     files = timed("Sculpting the 3D mesh", lambda: client.run(graph))
     path = client.download(files[0], folder / "sculpt.glb")
+    settings.record(
+        path, art, seed=args.seed, resolution=args.resolution, refine=args.refine, faces=args.faces,
+        **settings.tools(graph),
+    )
     client.free()
     print(f"  {path}")
     return path
@@ -110,10 +131,16 @@ def run_stl(args, mesh_path: Path, folder: Path) -> Path:
         raise UsageError(f"{target} is also the input; choose another NAME.")
     mesh.export(target)
     printing.preview(mesh, folder / "preview.png")
+    settings.record(
+        target, mesh_path, height=options.height, printer=args.printer, min_thickness=options.min_thickness,
+        base=report.base, level=options.level, up=options.up, size_mm=[round(v, 2) for v in report.size],
+        triangles=report.triangles, notes=report.notes, warnings=report.warnings,
+    )
     width, depth, height = report.size
     print(f"  {target}: {width:.1f} x {depth:.1f} x {height:.1f} mm, {report.triangles:,} triangles, "
           + (f"{report.base:.0f} mm base" if report.base else "no base"))
     print(f"  {folder / 'preview.png'}")
+    print(f"  {folder / settings.FILE_NAME}")
     for note in report.notes:
         print(f"  note: {note}")
     for warning in report.warnings:
@@ -142,13 +169,23 @@ def count(text: str) -> int:
     return value
 
 
+def seed_number(text: str) -> int | None:
+    if not text:  # make passes an empty SEED when it is not set
+        return None
+    value = int(text)
+    if value < 0:
+        raise argparse.ArgumentTypeError("must be 0 or more")
+    return value
+
+
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--name", default="", help="output folder name (default: input file name)")
+    common.add_argument("--name", default="", help="output folder is NAME_SEED (default: input file name)")
     common.add_argument("--out", default="out", help="where output folders go (default: out)")
 
     gpu = argparse.ArgumentParser(add_help=False)
-    gpu.add_argument("--seed", type=int, default=1, help="change it to get a different result")
+    gpu.add_argument("--seed", type=seed_number, default=None,
+                     help="change it to get a different result (default: 1, or the seed of the art)")
     gpu.add_argument("--port", type=int, default=int(os.environ.get("PORT") or 8188))
 
     art = argparse.ArgumentParser(add_help=False)
@@ -194,15 +231,26 @@ def run(args) -> None:
     if is_mesh != (args.command == "stl"):
         raise UsageError(f"`{args.command}` needs {'an image' if is_mesh else 'a mesh file'}, not {source.name}")
     if args.command == "stl":
-        run_stl(args, source, output_dir(args, source))
+        args.seed = None
+        made = settings.load(source.parent).get(source.name)
+        if made and not args.name:
+            folder = source.parent  # re-export next to the sculpt
+        else:
+            follow_source(args, source)
+            folder = output_dir(args, source, args.seed)
+        run_stl(args, source, folder)
         return
 
     need_models("core", *(["refine"] if getattr(args, "refine", False) else []))
-    folder = output_dir(args, source)
+    if args.command == "sculpt":
+        follow_source(args, source)
+    if args.seed is None:
+        args.seed = 1
+    folder = output_dir(args, source, args.seed)
     with comfy.session(args.port) as client:
         art = source
         if args.command in ("make", "art"):
-            art = run_art(client, args, source, folder)[0]
+            art = run_art(client, args, source)[0]
         if args.command in ("make", "sculpt"):
             mesh = run_sculpt(client, args, art, folder)
     if args.command != "art":

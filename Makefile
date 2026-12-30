@@ -35,7 +35,7 @@ PORT        ?= 8188
 IMAGE  ?=
 PROMPT ?=
 NAME   ?=
-SEED   ?= 1
+SEED   ?=
 ARGS   ?=
 
 # PROMPT and friends reach the recipes through the environment, so apostrophes
