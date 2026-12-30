@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -61,3 +62,13 @@ def test_execution_errors_are_raised():
         ["execution_error", {"node_type": "KSampler", "exception_message": "out of memory"}]]}}
     with pytest.raises(comfy.ComfyError, match="KSampler: out of memory"):
         comfy.Comfy._outputs(entry)
+
+
+def test_make_help_lists_every_mini_option():
+    makefile = (models.REPO_ROOT / "Makefile").read_text()
+    text = makefile[makefile.index("define MINI_HELP"):makefile.index("endef")]
+    listed = set(re.findall(r"^    (--[a-z-]+)", text, re.M))
+    commands = next(a for a in cli.build_parser()._actions if a.dest == "command").choices
+    options = {o for a in commands["make"]._actions for o in a.option_strings if o.startswith("--")}
+    # These have their own make variable or are rarely needed.
+    assert listed == options - {"--help", "--name", "--seed", "--prompt", "--port", "--out", "--up"}

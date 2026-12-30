@@ -54,9 +54,40 @@ APP_STAMP   := $(STAMPS)/app
 help: ## Show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(firstword $(MAKEFILE_LIST)) Makefile | sort -u \
 	  | awk -F':.*?## ' '{printf "  %-14s %s\n", $$1, $$2}'
+	@echo "$$MINI_HELP"
 	@echo
-	@echo '  Example: make mini IMAGE=me.jpg PROMPT="a dwarf cleric with a warhammer" NAME=cleric'
-	@echo '  Third-party files: $(VENDOR_DIR)'
+	@echo 'Third-party files: $(VENDOR_DIR)'
+
+define MINI_HELP
+
+Settings for make mini:
+  IMAGE=me.jpg              photo or drawing to start from (required)
+  PROMPT="a dwarf cleric"   who the character is (required for photos)
+  NAME=cleric               output goes to out/NAME_SEED/ (default: image name)
+  SEED=2                    change it for a different result (default: 1)
+  ARGS="..."                any of the options below, separated by spaces
+
+  Size and printing
+    --height 32             figure height in mm, without the base but including
+                            hats and raised weapons
+    --printer filament      thicken parts under 1.0 mm (default: resin, 0.4 mm)
+    --min-thickness 0.8     or set that in mm: about twice your nozzle; 0 = off
+    --base 32               base diameter in mm; 0 = no base (default: auto)
+    --no-level              keep the pose's tilt instead of standing it flat
+
+  Character and detail
+    --kind drawing          IMAGE is a drawing, not a photo
+    --quality               40 drawing steps instead of 4 (much slower)
+    --refine                sharper sculpted detail (needs make models-refine)
+    --resolution 1024       coarser sculpt: 1024, 1280 or 1536 (default: 1536)
+    --faces 300000          triangle budget for the sculpt (default: 500000)
+
+Examples:
+  make mini IMAGE=me.jpg PROMPT="a dwarf cleric" NAME=cleric SEED=2 ARGS="--refine --height 26"
+  make mini IMAGE=sketch.png NAME=wizard ARGS="--kind drawing --min-thickness 0.8"
+  make stl IMAGE=out/cleric_2/sculpt.glb ARGS="--height 40"   # resize, no GPU
+endef
+export MINI_HELP
 
 setup: comfyui app models ## Install everything (about 40 GB of model weights)
 
